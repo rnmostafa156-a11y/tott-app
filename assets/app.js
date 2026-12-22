@@ -58,6 +58,7 @@
     quiz: null,
     chat: { reply: null, attach: null, msgs: [] },
     toastTimer: null,
+    counters: null,
     online: navigator.onLine !== false
   };
 
@@ -83,6 +84,45 @@
     el.innerHTML = '<span>' + esc(msg) + '</span>';
     clearTimeout(state.toastTimer);
     state.toastTimer = setTimeout(function () { el.innerHTML = ''; }, 2200);
+  }
+
+  /* ------------------------- الحركة والأرقام الحية ------------------------ */
+  var reduceMotion = function () {
+    return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  };
+
+  function runCounters() {
+    var els = $$('[data-count]', view);
+    if (!els.length) return;
+    els.forEach(function (el) {
+      var to = Number(el.getAttribute('data-count')) || 0;
+      if (reduceMotion()) { el.textContent = AR(to); return; }
+      var t0 = 0;
+      var step = function (t) {
+        if (!t0) t0 = t;
+        var p = Math.min(1, (t - t0) / 650), e = 1 - Math.pow(1 - p, 3);
+        el.textContent = AR(Math.round(to * e));
+        if (p < 1) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    });
+  }
+
+  function decorate() {
+    var kids = Array.prototype.slice.call(view.children);
+    for (var i = 0; i < kids.length; i++) {
+      kids[i].style.setProperty('--d', Math.min(i, 8) * 42 + 'ms');
+    }
+    view.classList.remove('screen-in');
+    if (!reduceMotion()) { void view.offsetWidth; view.classList.add('screen-in'); }
+    requestAnimationFrame(function () {
+      $$('.bar > i', view).forEach(function (b) {
+        var w = b.getAttribute('data-w');
+        if (w != null) b.style.width = w + '%';
+      });
+    });
+    var key = state.route.name + '/' + (state.route.arg || '');
+    if (state.counters !== key) { state.counters = key; runCounters(); }
   }
 
   /* ------------------------------- الراوتر ------------------------------ */
@@ -181,18 +221,18 @@
     var totalL = subs.reduce(function (a, s) { return a + s.lessons; }, 0);
     var top3 = honor.slice(0, 3);
     return '' +
-      '<div class="card hero-card" style="margin-bottom:12px">' +
+      '<div class="card hero-card glow-wrap" style="margin-bottom:12px">' +
         '<div class="glow"></div>' +
         '<div class="row"><div class="grow">' +
           '<h1 style="font-size:1.15rem">أهلاً بيك يا ' + esc(me ? me.name : 'بطل') + '</h1>' +
           '<div class="tagline">صلّ على النبي — وابدأ من حيث ما وقفت.</div>' +
         '</div></div>' +
         '<div class="row" style="margin-top:12px">' +
-          '<div class="stat"><b>' + AR(pr.answered) + '</b><span>سؤال اتحل</span></div>' +
+          '<div class="stat"><b data-count="' + pr.answered + '">' + AR(pr.answered) + '</b><span>سؤال اتحل</span></div>' +
           '<div class="divider-v"></div>' +
-          '<div class="stat"><b>' + AR(pr.points) + '</b><span>نقطة</span></div>' +
+          '<div class="stat"><b data-count="' + pr.points + '">' + AR(pr.points) + '</b><span>نقطة</span></div>' +
           '<div class="divider-v"></div>' +
-          '<div class="stat"><b>' + AR(pr.opened) + '</b><span>ملف/درس متاح أوفلاين</span></div>' +
+          '<div class="stat"><b data-count="' + pr.opened + '">' + AR(pr.opened) + '</b><span>ملف/درس متاح أوفلاين</span></div>' +
         '</div>' +
       '</div>' +
 
@@ -249,14 +289,15 @@
     var files = await DB.files.list(id);
     var done = lessons.filter(function (l) { return l.done; }).length;
     var pct = lessons.length ? Math.round(done / lessons.length * 100) : 0;
+    var qCount = lessons.reduce(function (a, l) { return a + (l.questions || 0); }, 0);
     return '' +
       '<div class="row" style="margin:2px 0 10px"><button class="iconbtn" data-act="back">›</button>' +
         '<div class="grow"><h1 style="font-size:1.1rem">' + esc(s.name) + '</h1>' +
-        '<div class="tiny muted">' + AR(s.lessons) + ' درس · ' + AR(s.questions) + ' سؤال</div></div></div>' +
+        '<div class="tiny muted">' + AR(lessons.length) + ' درس · ' + AR(qCount) + ' سؤال · ' + AR(files.length) + ' ملزمة</div></div></div>' +
       '<div class="card pad" style="margin-bottom:12px">' +
         '<div class="between small"><span class="muted">خلصت ' + AR(done) + ' من ' + AR(lessons.length) + '</span>' +
         '<span class="gold">' + AR(pct) + '٪</span></div>' +
-        '<div class="bar" style="margin-top:7px"><i style="width:' + pct + '%"></i></div>' +
+        '<div class="bar" style="margin-top:7px"><i style="width:0" data-w="' + pct + '"></i></div>' +
       '</div>' +
       '<h2 style="margin:0 2px 8px">الدروس</h2>' +
       '<div class="card" style="margin-bottom:14px">' + lessons.map(function (l) {
@@ -332,7 +373,7 @@
           '<div style="display:flex;justify-content:center;color:var(--gold);margin-bottom:4px">' + ic(pct >= 70 ? 'trophy' : 'check', 40) + '</div>' +
           '<h1 style="margin:6px 0">خلصت الأسئلة</h1>' +
           '<div class="muted small">جاوبت صح ' + AR(q.correct) + ' من ' + AR(q.qs.length) + '</div>' +
-          '<div class="bar" style="margin:12px 0"><i style="width:' + pct + '%"></i></div>' +
+          '<div class="bar" style="margin:12px 0"><i style="width:0" data-w="' + pct + '"></i></div>' +
           '<div class="gold" style="font-weight:700">' + AR(pct) + '٪</div>' +
         '</div>' +
         '<div class="col" style="margin-top:12px">' +
@@ -347,7 +388,7 @@
       '<div class="qhead"><button class="iconbtn" data-act="back">›</button>' +
         '<div class="small muted">سؤال ' + AR(q.i + 1) + ' من ' + AR(q.qs.length) + '</div>' +
         '<div class="chip gold">' + AR(q.correct) + ' صح</div></div>' +
-      '<div class="bar" style="margin-bottom:12px"><i style="width:' + Math.round(q.i / q.qs.length * 100) + '%"></i></div>' +
+      '<div class="bar" style="margin-bottom:12px"><i style="width:0" data-w="' + Math.round(q.i / q.qs.length * 100) + '"></i></div>' +
       '<div class="card pad" style="margin-bottom:12px"><h2 style="font-size:.98rem;line-height:1.6">' + esc(item.q) + '</h2></div>' +
       item.o.map(function (o, i) {
         var cls = 'opt';
@@ -424,7 +465,7 @@
           return '<div class="p' + (idx === 0 ? ' first' : '') + '">' +
             '<div class="medal r' + (idx + 1) + '">' + AR(idx + 1) + '</div>' +
             '<div class="nm">' + esc(u.user) + '</div>' +
-            '<div class="pt">' + AR(u.points) + ' نقطة</div></div>';
+            '<div class="pt"><span data-count="' + u.points + '">' + AR(u.points) + '</span> نقطة</div></div>';
         }).join('') + '</div></div>' +
       '<div class="card">' + list.map(function (u) {
         return '<div class="rank' + (u.me ? ' me' : '') + '">' +
@@ -480,7 +521,7 @@
         cells.map(function (c) {
           return '<div style="width:calc(33.33% - 6px);text-align:center;padding:10px 4px;border-radius:13px;' +
             'border:1px solid var(--line);background:rgba(255,255,255,.04)">' +
-            '<div style="font-weight:700;color:var(--gold2);font-size:1.05rem">' + AR(c[1]) + '</div>' +
+            '<div style="font-weight:700;color:var(--gold2);font-size:1.1rem" data-count="' + c[1] + '">' + AR(c[1]) + '</div>' +
             '<div class="tiny muted">' + c[0] + '</div></div>';
         }).join('') +
       '</div></div>' +
@@ -561,6 +602,7 @@
     } else {
       window.scrollTo({ top: 0, behavior: 'instant' });
     }
+    decorate();
     if (state.search.open) {
       var si = $('#search-input');
       if (si) { si.value = state.search.q; si.focus({ preventScroll: true }); }
@@ -623,7 +665,10 @@
       q.res = { pick: i, correct: res.correct, explanation: res.explanation };
       if (res.ok) q.correct++;
       q.answered++;
+      if (navigator.vibrate) { try { navigator.vibrate(res.ok ? 12 : [8, 34, 8]); } catch (e) {} }
       render();
+      var nx = document.querySelector('[data-act="quiz-next"]');
+      if (nx) { try { nx.scrollIntoView({ behavior: reduceMotion() ? 'auto' : 'smooth', block: 'center' }); } catch (e) {} }
       return;
     }
     if (act === 'quiz-next') {

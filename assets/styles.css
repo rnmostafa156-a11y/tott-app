@@ -165,7 +165,7 @@ textarea.input{resize:none;min-height:44px;line-height:1.6}
 
 /* ---------------------------------- أسئلة --------------------------------- */
 .qhead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
-.opt{display:flex;align-items:center;gap:10px;width:100%;text-align:start;padding:12px 13px;margin-bottom:8px;
+.opt{display:flex;align-items:center;gap:10px;width:100%;text-align:start;padding:12px 13px;margin-bottom:7px;
   border-radius:14px;border:1px solid var(--line);background:var(--glass);color:var(--ink);
   font-family:inherit;font-size:.9rem;cursor:pointer;transition:transform .12s,border-color .15s}
 .opt:active{transform:scale(.99)}
@@ -177,7 +177,7 @@ textarea.input{resize:none;min-height:44px;line-height:1.6}
 .opt.bad{border-color:rgba(242,117,138,.6);background:rgba(242,117,138,.12)}
 .opt.bad .k{background:rgba(242,117,138,.26);color:var(--bad)}
 .opt[disabled]{cursor:default;opacity:.92}
-.explain{margin-top:4px;padding:11px 13px;border-radius:13px;border:1px dashed var(--line-strong);
+.explain{margin-top:6px;padding:12px 14px;border-radius:13px;border:1px dashed var(--line-strong);
   background:var(--gold-soft);font-size:.82rem}
 
 /* ---------------------------------- شات ----------------------------------- */
@@ -263,3 +263,85 @@ html[data-theme="light"] .offline{color:#8c2136;background:rgba(200,74,99,.12)}
   background:linear-gradient(140deg,var(--gold2),var(--gold));color:#231a08;font-size:1.3rem;
   box-shadow:0 16px 34px -14px rgba(227,185,107,.85)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ============================================================================
+   طبقة الحركة والإحساس (Pass 2) — كله transform/opacity عشان ٦٠ فريم
+   ========================================================================== */
+:root{ --ease:cubic-bezier(.22,.8,.24,1); --fast:.18s; }
+
+/* --- الخط والمسافات: أوضح وأريح --- */
+body{font-size:16px;line-height:1.72}
+h1{font-size:1.42rem;letter-spacing:-.2px}
+h2{font-size:1.1rem}
+.small{font-size:.82rem}
+.tiny{font-size:.74rem}
+.pad{padding:16px}
+.card{border-radius:22px}
+.chip{font-size:.72rem;padding:4px 10px}
+.btn{padding:14px 16px;border-radius:16px;font-size:1rem}
+.nav a{font-size:.66rem}
+.subj{padding:15px}
+.listrow{padding:14px 15px}
+.stat b{font-size:1.3rem}
+.stat span{font-size:.72rem}
+
+/* --- دخول العناصر متدرج --- */
+@keyframes rise{from{opacity:0;transform:translate3d(0,14px,0) scale(.99)}to{opacity:1;transform:none}}
+@keyframes screenIn{from{opacity:.25;transform:translate3d(0,8px,0)}to{opacity:1;transform:none}}
+#view>*{animation:rise .46s var(--ease) both;animation-delay:var(--d,0ms)}
+#view.screen-in{animation:screenIn .32s var(--ease) both}
+
+/* --- عمق: زجاج أعمق وحدود ضوئية --- */
+.card,.glass{
+  backdrop-filter:blur(22px) saturate(150%);-webkit-backdrop-filter:blur(22px) saturate(150%);
+  box-shadow:0 22px 50px -30px rgba(0,0,0,.95), inset 0 1px 0 rgba(255,255,255,.10), 0 0 0 1px rgba(227,185,107,.06);
+  position:relative;
+}
+.card::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:linear-gradient(160deg,rgba(255,255,255,.10),transparent 42%);
+  -webkit-mask:linear-gradient(#000,#000) content-box,linear-gradient(#000,#000);
+  -webkit-mask-composite:xor;mask-composite:exclude;padding:1px;opacity:.6}
+html[data-theme="light"] .card::after{background:linear-gradient(160deg,rgba(255,255,255,.9),transparent 46%);opacity:.8}
+
+/* توهج خلف العناصر المهمة */
+.glow-wrap{position:relative;isolation:isolate}
+.glow-wrap::before{content:'';position:absolute;inset:-18px -10px;z-index:-1;border-radius:32px;pointer-events:none;
+  background:radial-gradient(60% 60% at 70% 10%,rgba(227,185,107,.30),transparent 70%);
+  filter:blur(14px);opacity:.9}
+html[data-theme="light"] .glow-wrap::before{background:radial-gradient(60% 60% at 70% 10%,rgba(169,122,36,.20),transparent 70%)}
+
+/* --- شيمر على الهيدر --- */
+.topbar{position:sticky;overflow:hidden}
+.topbar::after{content:'';position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(100deg,transparent 20%,rgba(227,185,107,.16) 45%,rgba(255,255,255,.10) 50%,transparent 72%);
+  transform:translate3d(-120%,0,0);animation:shimmer 6.5s var(--ease) 1.2s infinite}
+@keyframes shimmer{0%{transform:translate3d(-120%,0,0)}55%,100%{transform:translate3d(120%,0,0)}}
+
+/* --- تفاعل اللمس --- */
+.card,.listrow,.subj,.opt,.res,.podium .p,.rank{transition:transform var(--fast) var(--ease),box-shadow .3s var(--ease),border-color .3s var(--ease)}
+.listrow:active,.subj:active,.res:active,.card[data-act]:active{transform:scale(.984)}
+.opt:active{transform:scale(.99)}
+.card[data-act]:active,.subj:active{box-shadow:0 0 0 1px rgba(227,185,107,.30),0 0 30px -8px rgba(227,185,107,.35)}
+
+/* --- شريط التقدم المتحرك --- */
+.bar i{transition:width .8s var(--ease)}
+
+/* --- الإجابة الصح: نبضة | الغلط: اهتزاز --- */
+@keyframes pulseOk{0%{transform:scale(1);box-shadow:0 0 0 0 rgba(79,209,165,.45)}
+  45%{transform:scale(1.015);box-shadow:0 0 0 8px rgba(79,209,165,0)}
+  100%{transform:scale(1);box-shadow:0 0 0 0 rgba(79,209,165,0)}}
+@keyframes shakeBad{0%,100%{transform:translateX(0)}18%{transform:translateX(-6px)}
+  38%{transform:translateX(5px)}58%{transform:translateX(-3px)}78%{transform:translateX(2px)}}
+#view>.opt.ok,.opt.ok{animation:pulseOk .55s var(--ease)}
+#view>.opt.bad,.opt.bad{animation:shakeBad .3s var(--ease)}
+
+/* --- شارة النقطة الجديدة --- */
+@keyframes popIn{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:scale(1)}}
+.medal,.badge-admin{animation:popIn .4s var(--ease) both}
+
+/* --- احترام تقليل الحركة --- */
+@media (prefers-reduced-motion:reduce){
+  #view>*,#view.screen-in,.topbar::after,.opt.ok,.opt.bad,.medal,.badge-admin{animation:none!important}
+  .bar i,.card,.listrow,.subj,.opt,.res,.rank{transition:none!important}
+  .glow-wrap::before{filter:none}
+}
