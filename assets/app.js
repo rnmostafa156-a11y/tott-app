@@ -117,6 +117,8 @@
     for (var i = 0; i < kids.length; i++) {
       kids[i].style.setProperty('--d', Math.min(i, 8) * 42 + 'ms');
     }
+    var cards = kids.filter(function (el) { return el.classList && el.classList.contains('card'); });
+    if (cards.length) cards[cards.length - 1].classList.add('stretch');
     view.classList.remove('screen-in');
     if (!reduceMotion()) { void view.offsetWidth; view.classList.add('screen-in'); }
     requestAnimationFrame(function () {
@@ -307,15 +309,49 @@
   /* --------------------------------- المواد ------------------------------ */
   async function screenSubjects() {
     var subs = await DB.subjects.list();
-    return '<h1 style="margin:4px 0 12px">المواد</h1>' +
-      '<div class="col">' + subs.map(function (s) {
+    var files = await DB.files.list();
+    var pr = await DB.progress.summary();
+    var totalL = subs.reduce(function (a, s) { return a + s.lessons; }, 0);
+    var totalQ = subs.reduce(function (a, s) { return a + s.questions; }, 0);
+
+    var tiles =
+      '<div class="card pad">' +
+        '<div class="tiles">' +
+          '<div><b data-count="' + subs.length + '">' + AR(subs.length) + '</b><span>مادة</span></div>' +
+          '<div><b data-count="' + totalL + '">' + AR(totalL) + '</b><span>درس</span></div>' +
+          '<div><b data-count="' + totalQ + '">' + AR(totalQ) + '</b><span>سؤال</span></div>' +
+          '<div><b data-count="' + files.length + '">' + AR(files.length) + '</b><span>ملزمة</span></div>' +
+        '</div>' +
+        (pr.answered ? '<div class="tiny muted" style="margin-top:10px">جاوبت ' + AR(pr.answered) +
+          ' سؤال · ' + AR(pr.points) + ' نقطة</div>' : '') +
+      '</div>';
+
+    var grid =
+      '<div class="subj-grid">' + subs.map(function (s) {
         return '<div class="card subj" data-act="go" data-href="#/subject/' + s.id + '">' +
           '<div class="ico">' + subjIcon(s.id, 22) + '</div>' +
           '<div class="grow"><div class="nm">' + esc(s.name) + '</div>' +
             '<div class="mt">' + AR(s.lessons) + ' درس · ' + AR(s.questions) + ' سؤال · ' + AR(s.files) + ' ملزمة</div></div>' +
           '<div class="dim">' + ic('next', 16) + '</div></div>';
-      }).join('') + '</div>' +
-      '<div class="tiny dim" style="text-align:center;margin-top:14px">المحتوى في النسخة دي تجريبي للعرض.</div>';
+      }).join('') + '</div>';
+
+    var filesCard = files.length
+      ? '<div class="card">' +
+          '<div class="between pad" style="padding-bottom:10px"><h2>الملازم</h2>' +
+            '<span class="chip">' + AR(files.length) + ' ملف</span></div>' +
+          files.map(function (f) {
+            var sb = subs.filter(function (x) { return x.id === f.subject; })[0];
+            return '<div class="listrow" data-act="go" data-href="#/file/' + f.id + '">' +
+              '<div class="ico">' + ic('doc', 19) + '</div>' +
+              '<div class="grow"><div class="small" style="font-weight:700">' + esc(f.title) + '</div>' +
+              '<div class="tiny muted">' + esc(sb ? sb.short : '') + ' · ' + esc(f.size) + '</div></div>' +
+              '<div class="dim">' + ic('next', 15) + '</div></div>';
+          }).join('') +
+        '</div>'
+      : '';
+
+    return '<h1 style="margin:6px 0 12px">المواد</h1>' + tiles + grid + filesCard +
+      '<div class="tiny dim" style="text-align:center;margin:14px 0 4px">المحتوى في النسخة دي تجريبي للعرض.</div>';
   }
 
   async function screenSubject(id) {
@@ -373,7 +409,16 @@
         }).join('') +
         '<div class="tiny dim">الدرس محفوظ على جهازك، هيفتح من غير نت.</div>' +
       '</div>' +
-      '<button class="btn btn-primary" data-act="go" data-href="#/quiz/' + l.id + '">ابدأ الأسئلة (' + AR(qs.length) + ')</button>';
+      '<button class="btn btn-primary" data-act="go" data-href="#/quiz/' + l.id + '">ابدأ الأسئلة (' + AR(qs.length) + ')</button>' +
+      '<div class="card pad" style="margin-top:12px">' +
+        '<div class="between" style="margin-bottom:6px"><h2>أسئلة الدرس</h2>' +
+          '<span class="chip">' + AR(qs.length) + ' سؤال</span></div>' +
+        qs.slice(0, 4).map(function (q, i) {
+          return '<div class="mini-q"><div class="n">' + AR(i + 1) + '</div>' +
+            '<div class="small grow">' + esc(q.q) + '</div></div>';
+        }).join('') +
+        (qs.length > 4 ? '<div class="tiny dim" style="padding-top:8px">و' + AR(qs.length - 4) + ' سؤال كمان</div>' : '') +
+      '</div>';
   }
 
   /* -------------------------------- الملزمة ------------------------------ */
@@ -382,6 +427,8 @@
     if (!f) return emptyScreen('الملزمة مش موجودة');
     await DB.files.open(id);
     var s = await DB.subjects.get(f.subject);
+    var allF = await DB.files.list();
+    var others = allF.filter(function (x) { return x.id !== id; });
     return '' +
       '<div class="row" style="margin:2px 0 10px"><button class="iconbtn" data-act="back">›</button>' +
         '<div class="grow"><h1 style="font-size:1.05rem">' + esc(f.title) + '</h1>' +
@@ -492,6 +539,9 @@
   async function screenHonor() {
     var list = await DB.honor.top();
     var top = list.slice(0, 3);
+    var mine = list.filter(function (u) { return u.me; })[0];
+    var mePoints = mine ? mine.points : 0;
+    var myRank = mine ? mine.rank : 0;
     var order = [1, 0, 2];
     return '<h1 style="margin:4px 0 10px">لوحة الشرف</h1>' +
       '<div class="card pad" style="margin-bottom:12px"><div class="podium">' +
@@ -510,6 +560,12 @@
           '<div class="tiny dim row" style="gap:3px">' + ic('flame', 13) + AR(u.streak) + '</div>' +
           '<div class="small gold">' + AR(u.points) + '</div></div>';
       }).join('') + '</div>' +
+      '<div class="card pad" style="margin-top:12px">' +
+        '<div class="between"><div><div class="tiny muted">نقاطك</div>' +
+          '<div style="font-size:1.6rem;font-weight:700;color:var(--gold2)">' + AR(mePoints) + '</div></div>' +
+          '<div style="text-align:end"><div class="tiny muted">ترتيبك</div>' +
+          '<div style="font-size:1.6rem;font-weight:700">' + (myRank ? AR(myRank) : '—') + '</div></div></div>' +
+      '</div>' +
       '<div class="tiny dim" style="text-align:center;margin-top:12px">أسماء وأرقام تجريبية للعرض.</div>';
   }
 
@@ -525,6 +581,14 @@
           esc((me ? me.name : '؟').slice(0, 1)) + '</div>' +
           '<div class="grow"><div style="font-weight:700">' + esc(me ? me.name : '') + (me && me.admin ? '<span class="badge-admin">أدمن</span>' : '') + '</div>' +
           '<div class="tiny muted">' + AR(pr.points) + ' نقطة · ' + AR(pr.answered) + ' سؤال اتحل</div></div></div>' +
+      '</div>' +
+      '<div class="card pad" style="margin-bottom:12px">' +
+        '<div class="tiles">' +
+          '<div><b data-count="' + pr.points + '">' + AR(pr.points) + '</b><span>نقطة</span></div>' +
+          '<div><b data-count="' + pr.answered + '">' + AR(pr.answered) + '</b><span>سؤال</span></div>' +
+          '<div><b data-count="' + pr.correct + '">' + AR(pr.correct) + '</b><span>صح</span></div>' +
+          '<div><b data-count="' + pr.lessonsDone + '">' + AR(pr.lessonsDone) + '</b><span>درس كامل</span></div>' +
+        '</div>' +
       '</div>' +
       '<div class="card" style="margin-bottom:12px">' +
         '<div class="listrow"><div class="grow small">الوضع الليلي</div>' +
@@ -636,12 +700,13 @@
     if (chrome) chrome.innerHTML = (isLogin ? '' : navBar()) + searchSheet();
     document.title = isLogin ? 'معاً إلى القمة' : 'معاً إلى القمة — ' + (NAV.filter(function (n) { return n.id === r.name; })[0] || { label: '' }).label;
 
+    var scroller = document.getElementById('view');
     if (r.name === 'chat') {
       var inEl = $('#chat-in');
       if (inEl) { inEl.focus({ preventScroll: true }); }
-      window.scrollTo({ top: document.body.scrollHeight, behavior: 'instant' });
-    } else {
-      window.scrollTo({ top: 0, behavior: 'instant' });
+      if (scroller) scroller.scrollTop = scroller.scrollHeight;
+    } else if (scroller) {
+      scroller.scrollTop = 0;
     }
     decorate();
     if (state.search.open) {
@@ -714,9 +779,11 @@
         var navH = navEl ? navEl.getBoundingClientRect().height : 70;
         var gap = 14;
         var r = nx.getBoundingClientRect();
-        var delta = r.bottom - (window.innerHeight - navH - gap);
-        if (delta > 0) {
-          try { window.scrollBy({ top: delta + 6, behavior: reduceMotion() ? 'auto' : 'smooth' }); } catch (e) {}
+        var sc = document.getElementById('view');
+        var box = sc ? sc.getBoundingClientRect() : { top: 0, bottom: window.innerHeight };
+        var delta = r.bottom - (box.bottom - gap);
+        if (delta > 0 && sc) {
+          try { sc.scrollBy({ top: delta + 6, behavior: reduceMotion() ? 'auto' : 'smooth' }); } catch (e) {}
         }
       }
       return;
@@ -830,14 +897,18 @@
     var root = document.documentElement, ticking = false, lastY = -1;
     function apply() {
       ticking = false;
-      var y = window.scrollY || 0;
+      var sc = document.getElementById('view');
+      var y = (sc ? sc.scrollTop : 0) || window.scrollY || 0;
       if (y === lastY) return;
       lastY = y;
       root.style.setProperty('--scrollY', String(Math.round(y)));
     }
-    window.addEventListener('scroll', function () {
+    var scroller = document.getElementById('view');
+    function onScroll() {
       if (!ticking) { ticking = true; requestAnimationFrame(apply); }
-    }, { passive: true });
+    }
+    if (scroller) scroller.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('scroll', onScroll, { passive: true });
     apply();
   })();
 

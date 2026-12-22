@@ -490,3 +490,97 @@ h1{font-size:clamp(1.4rem,1.1vw + 1.2rem,1.75rem)}
 #topbar{position:sticky;top:0;z-index:22;background:linear-gradient(180deg,var(--bg) 58%,transparent)}
 html[data-theme="light"] #topbar{background:linear-gradient(180deg,var(--bg) 58%,transparent)}
 #topbar .topbar{position:static;background:none}
+
+/* ============================================================================
+   باس ٤ — هيكل تطبيق حقيقي: هيدر ثابت + منطقة تمرير + شريط سفلي في التدفق
+   (يعني مفيش أي عنصر ممكن يتغطى بالشريط، ومفيش overflow أفقي)
+   ========================================================================== */
+html,body{height:100%;overflow:hidden}
+body{padding-bottom:0}
+#app{height:100vh;height:100dvh;max-height:100dvh;display:flex;flex-direction:column;overflow:hidden;
+  padding-top:0;padding-bottom:0}
+#topbar{flex:0 0 auto}
+#view{flex:1 1 auto;min-height:0;min-width:0;overflow-y:auto;overflow-x:hidden;
+  overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
+  scroll-padding-bottom:16px;padding-bottom:16px;padding-inline:0}
+#chrome{flex:0 0 auto;position:relative;z-index:30}
+
+/* الشريط بقى في التدفق، مش فوق المحتوى */
+.nav{position:static;inset:auto;bottom:auto;border-top:1px solid var(--line);
+  background:rgba(5,10,23,.96);padding-bottom:var(--safe)}
+html[data-theme="light"] .nav{background:rgba(255,253,248,.97)}
+
+/* حماية من أي عنصر أعرض من الحاوية */
+#app *{max-width:100%}
+#view>*,.home-col>*{min-width:0}
+img,svg{max-width:100%}
+.row{min-width:0}
+.grow{min-width:0}
+h1,h2,h3{overflow-wrap:anywhere}
+
+/* الشات: مربع الكتابة يلزق في آخر منطقة التمرير */
+.composer{position:sticky;inset-inline:auto;left:auto;transform:none;width:auto;max-width:none;
+  bottom:0;margin:0;border-radius:16px;inset-inline:0}
+.chatwrap{padding-bottom:10px;min-height:auto}
+
+/* على الشاشات العريضة: الشريط حبة في التدفق كمان */
+@media (min-width:700px){
+  .nav{background:transparent;border:0;padding:0 0 12px}
+  .nav-in{margin:0 auto;max-width:540px;border-radius:22px;border:1px solid var(--line);
+    background:rgba(8,14,30,.92);backdrop-filter:blur(18px) saturate(150%);
+    -webkit-backdrop-filter:blur(18px) saturate(150%);
+    box-shadow:0 20px 44px -30px rgba(0,0,0,.95),inset 0 1px 0 rgba(255,255,255,.08)}
+  html[data-theme="light"] .nav-in{background:rgba(255,253,248,.95)}
+  #view{padding-bottom:18px}
+}
+
+/* ---- شاشة المواد: شبكة + محتوى يملأ الشاشة ---- */
+.subj-grid{display:flex;flex-direction:column;gap:12px}
+@media (min-width:700px){
+  .subj-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
+  .subj{padding:20px}
+  .subj .ico{width:58px;height:58px;border-radius:19px}
+  .subj .ico svg{width:28px;height:28px}
+  .subj .nm{font-size:1.1rem}
+}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.tiles>div{text-align:center;padding:12px 6px;border-radius:14px;border:1px solid var(--line);
+  background:rgba(255,255,255,.04);min-width:0}
+.tiles b{display:block;font-size:1.15rem;color:var(--gold2);line-height:1.2}
+html[data-theme="light"] .tiles b{color:var(--gold)}
+.tiles span{font-size:.68rem;color:var(--muted)}
+@media (min-width:700px){
+  .tiles>div{padding:16px 8px}
+  .tiles b{font-size:1.5rem}
+  .tiles span{font-size:.76rem}
+}
+/* الشاشات القصيرة: الكروت تتمطط لو المحتوى أقصر من الشاشة */
+#view[data-screen="subjects"] .subj-grid{flex:1 1 auto}
+
+/* ============================================================================
+   باس ٤ب — مفيش overflow أفقي + الشاشات القصيرة تتملي بمحتوى حقيقي
+   ========================================================================== */
+.hero-card{overflow:hidden}
+.glow-wrap::before{inset:-18px 0}
+.aurora{inset:-10vh 0}
+#view{display:flex;flex-direction:column}
+#view>*{flex:0 0 auto}
+#view>.stretch{flex:1 1 auto}
+.chatwrap{flex:1 1 auto}
+#view[data-screen="chat"]{overflow-y:hidden}
+#view[data-screen="chat"] .composer{flex:0 0 auto}
+.mini-q{display:flex;gap:9px;align-items:flex-start;padding:11px 2px;border-top:1px solid var(--line)}
+.mini-q:first-of-type{border-top:0}
+.mini-q .n{width:22px;height:22px;border-radius:7px;background:var(--gold-soft);color:var(--gold);
+  font-size:.72rem;font-weight:700;display:grid;place-items:center;flex:0 0 auto}
+
+/* باس ٤ج: الرئيسية على الديسكتوب تتمطط لآخر الشاشة + الشات يملأ المساحة */
+@media (min-width:1000px){
+  #view[data-screen="home"]{grid-template-rows:auto auto minmax(0,1fr)}
+  #view[data-screen="home"] .files-card,#view[data-screen="home"] .note-card{height:100%}
+  #view[data-screen="home"] .files-card{display:flex;flex-direction:column}
+  #view[data-screen="home"] .files-card>.listrow:last-child{flex:1 1 auto}
+}
+#view[data-screen="chat"]{min-height:0}
+#view[data-screen="chat"] .chatwrap{flex:1 1 auto;min-height:0}
+#view[data-screen="chat"] .composer{flex:0 0 auto}
