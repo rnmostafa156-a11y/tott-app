@@ -1,0 +1,81 @@
+/* ============================================================================
+   status-notes.css — طبقة توضيح مستقلة (ملف جديد)
+   بتوضّح إيه اللي شغال فعلاً وإيه اللي لسه بيانات تجريبية أو مش موصول بسيرفر.
+   مش بتعدّل styles.css ومش بتعتمد عليه غير في المتغيّرات (--gold، --line…).
+   ========================================================================== */
+
+.vs-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  max-width: 100%;
+  box-sizing: border-box;
+  padding: 10px 12px;
+  margin: 0 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--glass);
+  color: var(--muted);
+  font-size: .78rem;
+  line-height: 1.75;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.vs-note b { color: var(--ink); font-weight: 700 }
+.vs-note .vs-dot {
+  flex: 0 0 auto;
+  width: 8px; height: 8px;
+  margin-top: 8px;
+  border-radius: 99px;
+  background: var(--dim);
+}
+.vs-note.demo {
+  border-color: var(--line-strong);
+  background: linear-gradient(180deg, rgba(227,185,107,.13), rgba(227,185,107,.04));
+}
+.vs-note.demo .vs-dot { background: var(--gold) }
+html[data-theme="light"] .vs-note.demo {
+  background: linear-gradient(180deg, rgba(169,122,36,.10), rgba(169,122,36,.03));
+}
+
+/* كارت «حالة النسخة» في شاشة حسابي */
+.vs-card { margin-top: 12px }
+.vs-card h2 { margin: 0 0 4px }
+.vs-card .vs-sub { font-size: .74rem; color: var(--muted); margin-bottom: 10px }
+.vs-line {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 7px 0;
+  font-size: .78rem;
+  line-height: 1.65;
+  border-top: 1px solid var(--line);
+  min-width: 0;
+}
+.vs-line:first-of-type { border-top: 0 }
+.vs-line .vs-mark {
+  flex: 0 0 auto;
+  width: 16px; height: 16px;
+  margin-top: 2px;
+  display: grid; place-items: center;
+  font-size: .7rem; font-weight: 700;
+  border-radius: 99px;
+}
+.vs-line.ok .vs-mark { background: rgba(103,211,154,.16); color: #67d39a }
+.vs-line.no .vs-mark { background: rgba(227,185,107,.16); color: var(--gold) }
+.vs-line .vs-txt { min-width: 0; color: var(--muted) }
+.vs-line .vs-txt b { color: var(--ink); font-weight: 700 }
+
+/* نقطة صغيرة على عناصر الشريط السفلي اللي لسه مش موصولة */
+.nav a.vs-flag { position: relative }
+.nav a.vs-flag::after {
+  content: "";
+  position: absolute;
+  top: 6px; inset-inline-start: 50%;
+  margin-inline-start: 7px;
+  width: 6px; height: 6px;
+  border-radius: 99px;
+  background: var(--gold);
+  box-shadow: 0 0 0 2px rgba(5,10,23,.85);
+}
+html[data-theme="light"] .nav a.vs-flag::after { box-shadow: 0 0 0 2px #fffdf8 }
