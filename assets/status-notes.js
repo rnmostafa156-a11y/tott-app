@@ -72,10 +72,49 @@
     return d;
   }
 
+  var lastScreen = null;
+  var lastMsgCount = -1;
+
   function decorate() {
     var view = document.getElementById('view');
     var chrome = document.getElementById('chrome');
     if (!view) return;
+
+    // 0) أي شاشة جديدة تفتح من أولها، والشات يفتح على آخر رسالة
+    var scr = view.getAttribute('data-screen') || '';
+    if (scr !== lastScreen) {
+      lastScreen = scr;
+      lastMsgCount = -1;
+      if (scr !== 'chat') {
+        view.scrollTop = 0;
+      } else {
+        var toBottom = function () {
+          if ((view.getAttribute('data-screen') || '') !== 'chat') return;
+          var w = view.querySelector('.chatwrap');
+          if (w) w.scrollTop = w.scrollHeight;
+        };
+        toBottom();
+        setTimeout(toBottom, 120);
+        setTimeout(toBottom, 400);
+      }
+    }
+    if (scr === 'chat') {
+      var wrap = view.querySelector('.chatwrap');
+      var count = view.querySelectorAll('.msg').length;
+      if (wrap) {
+        var nearBottom = wrap.scrollHeight - wrap.scrollTop - wrap.clientHeight < 300;
+        if (count !== lastMsgCount && (lastMsgCount === -1 || nearBottom)) {
+          var toEnd = function () {
+            var w = view.querySelector('.chatwrap');
+            if (w) w.scrollTop = w.scrollHeight;
+          };
+          toEnd();
+          setTimeout(toEnd, 80);
+          setTimeout(toEnd, 260);
+        }
+      }
+      lastMsgCount = count;
+    }
 
     // 1) تنبيه أعلى الشاشة
     var screen = view.getAttribute('data-screen') || '';
