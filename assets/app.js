@@ -109,7 +109,11 @@
   }
 
   function decorate() {
-    var kids = Array.prototype.slice.call(view.children);
+    var kids = [];
+    Array.prototype.slice.call(view.children).forEach(function (el) {
+      if (el.classList.contains('home-col')) kids = kids.concat(Array.prototype.slice.call(el.children));
+      else kids.push(el);
+    });
     for (var i = 0; i < kids.length; i++) {
       kids[i].style.setProperty('--d', Math.min(i, 8) * 42 + 'ms');
     }
@@ -220,52 +224,84 @@
     var totalQ = subs.reduce(function (a, s) { return a + s.questions; }, 0);
     var totalL = subs.reduce(function (a, s) { return a + s.lessons; }, 0);
     var top3 = honor.slice(0, 3);
-    return '' +
-      '<div class="card hero-card glow-wrap" style="margin-bottom:12px">' +
+    var firstLessons = await DB.lessons.list(subs[0].id);
+    var next = firstLessons.filter(function (l) { return !l.done; })[0] || firstLessons[0];
+
+    var hero =
+      '<div class="card hero-card glow-wrap">' +
         '<div class="glow"></div>' +
-        '<div class="row"><div class="grow">' +
-          '<h1 style="font-size:1.15rem">أهلاً بيك يا ' + esc(me ? me.name : 'بطل') + '</h1>' +
-          '<div class="tagline">صلّ على النبي — وابدأ من حيث ما وقفت.</div>' +
-        '</div></div>' +
-        '<div class="row" style="margin-top:12px">' +
+        '<h1>أهلاً بيك يا ' + esc(me ? me.name : 'بطل') + '</h1>' +
+        '<div class="tagline">صلّ على النبي — وابدأ من حيث ما وقفت.</div>' +
+        '<div class="row" style="margin-top:16px">' +
           '<div class="stat"><b data-count="' + pr.answered + '">' + AR(pr.answered) + '</b><span>سؤال اتحل</span></div>' +
           '<div class="divider-v"></div>' +
           '<div class="stat"><b data-count="' + pr.points + '">' + AR(pr.points) + '</b><span>نقطة</span></div>' +
           '<div class="divider-v"></div>' +
-          '<div class="stat"><b data-count="' + pr.opened + '">' + AR(pr.opened) + '</b><span>ملف/درس متاح أوفلاين</span></div>' +
+          '<div class="stat"><b data-count="' + pr.opened + '">' + AR(pr.opened) + '</b><span>متاح أوفلاين</span></div>' +
         '</div>' +
-      '</div>' +
+      '</div>';
 
-      '<div class="card pad" style="margin-bottom:12px">' +
+    var subjectsCard =
+      '<div class="card pad subjects-card">' +
         '<div class="between"><h2>المواد</h2>' +
           '<a href="#/subjects" class="chip gold" style="text-decoration:none">الكل' + ic('next', 13) + '</a></div>' +
-        '<div class="row" style="margin-top:8px;gap:8px">' +
+        '<div class="row" style="margin-top:12px;gap:10px">' +
           subs.slice(0, 3).map(function (s) {
-            return '<div class="card pad grow" style="padding:10px;text-align:center" data-act="go" data-href="#/subject/' + s.id + '">' +
-              '<div class="subj-ico">' + subjIcon(s.id, 22) + '</div>' +
-              '<div class="small" style="font-weight:700;margin-top:2px">' + esc(s.short) + '</div>' +
+            return '<div class="card pad grow" style="padding:12px 8px;text-align:center" data-act="go" data-href="#/subject/' + s.id + '">' +
+              '<div class="subj-ico">' + subjIcon(s.id, 24) + '</div>' +
+              '<div class="small" style="font-weight:700;margin-top:4px">' + esc(s.short) + '</div>' +
               '<div class="tiny dim">' + AR(s.lessons) + ' درس</div></div>';
           }).join('') +
         '</div>' +
-        '<div class="row tiny dim" style="margin-top:10px;justify-content:space-between">' +
+        '<div class="row tiny dim" style="margin-top:12px;justify-content:space-between">' +
           '<span>' + AR(totalL) + ' درس</span><span>' + AR(totalQ) + ' سؤال</span>' +
           '<span>' + AR(subs.reduce(function (a, s) { return a + s.files; }, 0)) + ' ملزمة</span></div>' +
-      '</div>' +
+      '</div>';
 
-      '<div class="card" style="margin-bottom:12px">' +
-        '<div class="between pad" style="padding-bottom:8px"><h2>لوحة الشرف</h2>' +
+    var continueCard = next
+      ? '<div class="card pad glow-wrap continue-card">' +
+          '<div class="tiny muted" style="margin-bottom:2px">كمّل من هنا</div>' +
+          '<h3 style="font-size:1.05rem">' + esc(next.title) + '</h3>' +
+          '<div class="tiny dim" style="margin-bottom:10px">' + AR(next.questions) + ' سؤال · ' + AR(next.mins) + ' دقيقة</div>' +
+          '<button class="btn btn-primary" data-act="go" data-href="#/lesson/' + next.id + '">افتح الدرس</button>' +
+        '</div>'
+      : '';
+
+    var honorCard =
+      '<div class="card honor-card">' +
+        '<div class="between pad" style="padding-bottom:10px"><h2>لوحة الشرف</h2>' +
           '<a href="#/honor" class="chip" style="text-decoration:none">الأول ' + AR(3) + ic('next', 13) + '</a></div>' +
         top3.map(function (u, i) {
           return '<div class="rank"><div class="medal r' + (i + 1) + '">' + AR(i + 1) + '</div>' +
             '<div class="grow small" style="font-weight:700">' + esc(u.user) + '</div>' +
             '<div class="small gold">' + AR(u.points) + '</div></div>';
         }).join('') +
-      '</div>' +
+      '</div>';
 
-      '<div class="card pad">' +
-        '<h2 style="margin-bottom:4px">إعلان</h2>' +
+    var note =
+      '<div class="card pad note-card">' +
+        '<h3 style="margin-bottom:4px">إعلان</h3>' +
         '<div class="small muted">الأسئلة والملازم في النسخة دي تجريبية للعرض. المحتوى الحقيقي والاشتراك هيتوصلوا مع السيرفر في المرحلة الجاية.</div>' +
       '</div>';
+
+    var allFiles = await DB.files.list();
+    var filesCard = allFiles.length
+      ? '<div class="card files-card">' +
+          '<div class="between pad" style="padding-bottom:10px"><h2>الملازم</h2>' +
+            '<span class="chip">' + AR(allFiles.length) + ' ملف</span></div>' +
+          allFiles.slice(0, 3).map(function (f) {
+            var sb = subs.filter(function (x) { return x.id === f.subject; })[0];
+            return '<div class="listrow" data-act="go" data-href="#/file/' + f.id + '">' +
+              '<div class="ico">' + ic('doc', 19) + '</div>' +
+              '<div class="grow"><div class="small" style="font-weight:700">' + esc(f.title) + '</div>' +
+              '<div class="tiny muted">' + esc(sb ? sb.short : '') + ' · ' + esc(f.size) + '</div></div>' +
+              '<div class="dim">' + ic('next', 15) + '</div></div>';
+          }).join('') +
+        '</div>'
+      : '';
+
+    return '<div class="home-col main">' + hero + continueCard + subjectsCard + filesCard + '</div>' +
+           '<div class="home-col side">' + honorCard + note + '</div>';
   }
 
   /* --------------------------------- المواد ------------------------------ */
@@ -592,7 +628,10 @@
     }
 
     var isLogin = r.name === 'login';
-    view.innerHTML = (isLogin ? '' : header()) + offlineBar() + body;
+    view.setAttribute('data-screen', isLogin ? 'login' : r.name);
+    var topbar = document.getElementById('topbar');
+    if (topbar) topbar.innerHTML = isLogin ? '' : header();
+    view.innerHTML = (isLogin ? '' : offlineBar()) + body;
     var chrome = document.getElementById('chrome');
     if (chrome) chrome.innerHTML = (isLogin ? '' : navBar()) + searchSheet();
     document.title = isLogin ? 'معاً إلى القمة' : 'معاً إلى القمة — ' + (NAV.filter(function (n) { return n.id === r.name; })[0] || { label: '' }).label;
@@ -785,6 +824,22 @@
   });
 
   window.addEventListener('hashchange', function () { render(); });
+
+  /* بارالاكس خفيف: متغير واحد للسكرول، rAF واحد، مفيش حسابات تقيلة */
+  (function () {
+    var root = document.documentElement, ticking = false, lastY = -1;
+    function apply() {
+      ticking = false;
+      var y = window.scrollY || 0;
+      if (y === lastY) return;
+      lastY = y;
+      root.style.setProperty('--scrollY', String(Math.round(y)));
+    }
+    window.addEventListener('scroll', function () {
+      if (!ticking) { ticking = true; requestAnimationFrame(apply); }
+    }, { passive: true });
+    apply();
+  })();
 
   /* --------------------------------- التشغيل ----------------------------- */
   async function boot() {
