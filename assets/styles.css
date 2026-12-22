@@ -554,8 +554,6 @@ html[data-theme="light"] .tiles b{color:var(--gold)}
   .tiles b{font-size:1.5rem}
   .tiles span{font-size:.76rem}
 }
-/* الشاشات القصيرة: الكروت تتمطط لو المحتوى أقصر من الشاشة */
-#view[data-screen="subjects"] .subj-grid{flex:1 1 auto}
 
 /* ============================================================================
    باس ٤ب — مفيش overflow أفقي + الشاشات القصيرة تتملي بمحتوى حقيقي
@@ -565,7 +563,6 @@ html[data-theme="light"] .tiles b{color:var(--gold)}
 .aurora{inset:-10vh 0}
 #view{display:flex;flex-direction:column}
 #view>*{flex:0 0 auto}
-#view>.stretch{flex:1 1 auto}
 .chatwrap{flex:1 1 auto}
 #view[data-screen="chat"]{overflow-y:hidden}
 #view[data-screen="chat"] .composer{flex:0 0 auto}
@@ -575,12 +572,30 @@ html[data-theme="light"] .tiles b{color:var(--gold)}
   font-size:.72rem;font-weight:700;display:grid;place-items:center;flex:0 0 auto}
 
 /* باس ٤ج: الرئيسية على الديسكتوب تتمطط لآخر الشاشة + الشات يملأ المساحة */
-@media (min-width:1000px){
-  #view[data-screen="home"]{grid-template-rows:auto auto minmax(0,1fr)}
-  #view[data-screen="home"] .files-card,#view[data-screen="home"] .note-card{height:100%}
-  #view[data-screen="home"] .files-card{display:flex;flex-direction:column}
-  #view[data-screen="home"] .files-card>.listrow:last-child{flex:1 1 auto}
-}
 #view[data-screen="chat"]{min-height:0}
 #view[data-screen="chat"] .chatwrap{flex:1 1 auto;min-height:0}
 #view[data-screen="chat"] .composer{flex:0 0 auto}
+
+/* ============================================================================
+   باس ٥ — كل كارت على قد محتواه، والمساحة الفاضلة بياخدها فوتر صغير
+   ========================================================================== */
+#view{display:flex;flex-direction:column;gap:12px}
+#view>*{flex:0 0 auto}
+#view>*+*:not(.page-foot){margin-top:0!important}
+.page-foot{margin-top:auto!important;padding:16px 0 8px;text-align:center;letter-spacing:.2px;opacity:.7}
+/* شبكة المواد: ٣ في الصف على التابلت، و٣ متساويين على الديسكتوب */
+.subj-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+@media (min-width:700px){.subj-grid{gap:14px}}
+/* الهيدر: اللوجو كامل ومش لازق في الحافة */
+.topbar{gap:9px;padding:14px 0 10px}
+.topbar .logo{flex:0 0 auto}
+.topbar .brand{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* كارت نقاطك: مليان ومعناه واضح */
+.youcard .bar{height:8px}
+.youcard .big{font-size:1.75rem;font-weight:700;line-height:1.15}
+
+/* شريط تمرير رفيع بدل التقليدي */
+#view{scrollbar-width:thin;scrollbar-color:rgba(227,185,107,.35) transparent}
+#view::-webkit-scrollbar{width:6px}
+#view::-webkit-scrollbar-track{background:transparent}
+#view::-webkit-scrollbar-thumb{background:rgba(227,185,107,.30);border-radius:99px}

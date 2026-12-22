@@ -117,8 +117,6 @@
     for (var i = 0; i < kids.length; i++) {
       kids[i].style.setProperty('--d', Math.min(i, 8) * 42 + 'ms');
     }
-    var cards = kids.filter(function (el) { return el.classList && el.classList.contains('card'); });
-    if (cards.length) cards[cards.length - 1].classList.add('stretch');
     view.classList.remove('screen-in');
     if (!reduceMotion()) { void view.offsetWidth; view.classList.add('screen-in'); }
     requestAnimationFrame(function () {
@@ -542,6 +540,10 @@
     var mine = list.filter(function (u) { return u.me; })[0];
     var mePoints = mine ? mine.points : 0;
     var myRank = mine ? mine.rank : 0;
+    var third = top[2] ? top[2].points : 0;
+    var toTop3 = Math.max(0, third - mePoints + 1);
+    var goal = third > 0 ? third : 1;
+    var nextPct = Math.max(4, Math.min(100, Math.round(mePoints / goal * 100)));
     var order = [1, 0, 2];
     return '<h1 style="margin:4px 0 10px">لوحة الشرف</h1>' +
       '<div class="card pad" style="margin-bottom:12px"><div class="podium">' +
@@ -560,11 +562,34 @@
           '<div class="tiny dim row" style="gap:3px">' + ic('flame', 13) + AR(u.streak) + '</div>' +
           '<div class="small gold">' + AR(u.points) + '</div></div>';
       }).join('') + '</div>' +
+      (myRank
+        ? '<div class="card pad youcard" style="margin-top:12px">' +
+            '<div class="between" style="align-items:flex-start">' +
+              '<div><div class="tiny muted">نقاطك</div>' +
+                '<div class="big" style="color:var(--gold2)" data-count="' + mePoints + '">' + AR(mePoints) + '</div></div>' +
+              '<div style="text-align:end"><div class="tiny muted">ترتيبك</div>' +
+                '<div class="big">' + AR(myRank) + '</div></div>' +
+            '</div>' +
+            '<div class="bar" style="margin:12px 0 8px"><i style="width:0" data-w="' + nextPct + '"></i></div>' +
+            '<div class="small ' + (toTop3 > 0 ? 'muted' : 'gold') + '">' + (toTop3 > 0
+              ? 'فاضلك ' + AR(toTop3) + ' نقطة تدخل التوب ' + AR(3)
+              : 'إنت في التوب ' + AR(3) + ' — كمّل كده') + '</div>' +
+          '</div>'
+        : '<div class="card pad youcard" style="margin-top:12px">' +
+            '<div class="between" style="align-items:flex-start">' +
+              '<div><div class="tiny muted">نقاطك</div>' +
+                '<div class="big" style="color:var(--gold2)" data-count="' + mePoints + '">' + AR(mePoints) + '</div></div>' +
+              '<div class="chip gold" style="align-self:center">لسه مش في اللوحة</div>' +
+            '</div>' +
+            '<div class="bar" style="margin:12px 0 8px"><i style="width:0" data-w="' + nextPct + '"></i></div>' +
+            '<div class="small muted">جاوب أسئلة باسمك وهتظهر في اللوحة — التوب ' + AR(3) +
+              ' محتاج ' + AR(third) + ' نقطة.</div>' +
+          '</div>') +
       '<div class="card pad" style="margin-top:12px">' +
-        '<div class="between"><div><div class="tiny muted">نقاطك</div>' +
-          '<div style="font-size:1.6rem;font-weight:700;color:var(--gold2)">' + AR(mePoints) + '</div></div>' +
-          '<div style="text-align:end"><div class="tiny muted">ترتيبك</div>' +
-          '<div style="font-size:1.6rem;font-weight:700">' + (myRank ? AR(myRank) : '—') + '</div></div></div>' +
+        '<h3 style="margin-bottom:8px">النقاط بتتحسب إزاي؟</h3>' +
+        '<div class="mini-q"><div class="n">١٠</div><div class="small grow">نقطة لكل سؤال تجاوبه صح أول مرة</div></div>' +
+        '<div class="mini-q"><div class="n">٣</div><div class="small grow">مراكز أولى في اللوحة بياخدوا ميدالية</div></div>' +
+        '<div class="mini-q"><div class="n">🔥</div><div class="small grow">أيام متتابعة بتزود الاستمرارية على اسمك</div></div>' +
       '</div>' +
       '<div class="tiny dim" style="text-align:center;margin-top:12px">أسماء وأرقام تجريبية للعرض.</div>';
   }
@@ -695,7 +720,8 @@
     view.setAttribute('data-screen', isLogin ? 'login' : r.name);
     var topbar = document.getElementById('topbar');
     if (topbar) topbar.innerHTML = isLogin ? '' : header();
-    view.innerHTML = (isLogin ? '' : offlineBar()) + body;
+    var FOOT = '<div class="page-foot tiny dim">معاً إلى القمة · صنع بواسطة مصطفى ياسر</div>';
+    view.innerHTML = (isLogin ? '' : offlineBar()) + body + (isLogin ? '' : FOOT);
     var chrome = document.getElementById('chrome');
     if (chrome) chrome.innerHTML = (isLogin ? '' : navBar()) + searchSheet();
     document.title = isLogin ? 'معاً إلى القمة' : 'معاً إلى القمة — ' + (NAV.filter(function (n) { return n.id === r.name; })[0] || { label: '' }).label;
