@@ -348,7 +348,20 @@
         '</div>'
       : '';
 
-    return '<h1 style="margin:6px 0 12px">المواد</h1>' + tiles + grid + filesCard +
+    var pctQ = totalQ ? Math.round(pr.answered / totalQ * 100) : 0;
+    var pctL = totalL ? Math.round(pr.lessonsDone / totalL * 100) : 0;
+    var progCard =
+      '<div class="card pad" style="margin-top:12px">' +
+        '<div class="between"><h2>تقدّمك</h2>' +
+          '<span class="chip gold">' + AR(pctQ) + '٪ أسئلة</span></div>' +
+        '<div class="tiny muted" style="margin:10px 0 6px">جاوبت ' + AR(pr.answered) + ' من ' + AR(totalQ) + ' سؤال</div>' +
+        '<div class="bar"><i style="width:0" data-w="' + pctQ + '"></i></div>' +
+        '<div class="tiny muted" style="margin:12px 0 6px">خلصت ' + AR(pr.lessonsDone) + ' من ' + AR(totalL) + ' درس</div>' +
+        '<div class="bar"><i style="width:0" data-w="' + pctL + '"></i></div>' +
+        (pr.points ? '<div class="tiny gold" style="margin-top:10px">' + AR(pr.points) + ' نقطة حتى الآن</div>' : '') +
+      '</div>';
+
+    return '<h1 style="margin:6px 0 12px">المواد</h1>' + tiles + grid + filesCard + progCard +
       '<div class="tiny dim" style="text-align:center;margin:14px 0 4px">المحتوى في النسخة دي تجريبي للعرض.</div>';
   }
 
