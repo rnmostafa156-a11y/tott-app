@@ -592,7 +592,9 @@
     }
 
     var isLogin = r.name === 'login';
-    view.innerHTML = (isLogin ? '' : header()) + offlineBar() + body + (isLogin ? '' : navBar()) + searchSheet();
+    view.innerHTML = (isLogin ? '' : header()) + offlineBar() + body;
+    var chrome = document.getElementById('chrome');
+    if (chrome) chrome.innerHTML = (isLogin ? '' : navBar()) + searchSheet();
     document.title = isLogin ? 'معاً إلى القمة' : 'معاً إلى القمة — ' + (NAV.filter(function (n) { return n.id === r.name; })[0] || { label: '' }).label;
 
     if (r.name === 'chat') {
@@ -668,7 +670,16 @@
       if (navigator.vibrate) { try { navigator.vibrate(res.ok ? 12 : [8, 34, 8]); } catch (e) {} }
       render();
       var nx = document.querySelector('[data-act="quiz-next"]');
-      if (nx) { try { nx.scrollIntoView({ behavior: reduceMotion() ? 'auto' : 'smooth', block: 'center' }); } catch (e) {} }
+      if (nx) {
+        var navEl = document.querySelector('.nav');
+        var navH = navEl ? navEl.getBoundingClientRect().height : 70;
+        var gap = 14;
+        var r = nx.getBoundingClientRect();
+        var delta = r.bottom - (window.innerHeight - navH - gap);
+        if (delta > 0) {
+          try { window.scrollBy({ top: delta + 6, behavior: reduceMotion() ? 'auto' : 'smooth' }); } catch (e) {}
+        }
+      }
       return;
     }
     if (act === 'quiz-next') {

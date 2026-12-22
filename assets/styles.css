@@ -33,11 +33,12 @@ html[data-theme="light"]{
   --shadow:0 14px 30px -20px rgba(17,27,49,.35), inset 0 1px 0 rgba(255,255,255,.9);
 }
 html,body{height:100%}
+html{scroll-padding-bottom:calc(var(--nav-h) + 24px)}
 body{
   background:var(--bg); color:var(--ink);
   font-family:Almarai,system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;
   font-size:15px; line-height:1.65; overflow-x:hidden;
-  padding-bottom:calc(var(--nav-h) + var(--safe) + 10px);
+  padding-bottom:0;
   -webkit-font-smoothing:antialiased;
 }
 body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
@@ -54,7 +55,7 @@ html[data-theme="light"] body::before{
     radial-gradient(56% 38% at 6% 4%,rgba(169,122,36,.08),transparent 72%),
     linear-gradient(180deg,#fffdf8 0%,var(--bg) 60%,#eee8db 100%);
 }
-#app{position:relative;z-index:1;max-width:480px;margin:0 auto;padding:0 15px}
+#app{position:relative;z-index:1;max-width:480px;margin:0 auto;padding:0 15px calc(var(--nav-h) + var(--safe) + 22px)}
 
 /* ------------------------------- عناصر عامة ------------------------------- */
 .card{background:var(--glass);border:1px solid var(--line);border-radius:var(--r);
@@ -126,6 +127,7 @@ html[data-theme="light"] .stat b{color:var(--gold)}
 .bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--gold),var(--gold2))}
 
 /* -------------------------------- شريط سفلي ------------------------------- */
+#chrome{position:static}
 .nav{position:fixed;inset-inline:0;bottom:0;z-index:30;
   background:rgba(5,10,23,.94);
   background:color-mix(in srgb,var(--bg) 82%,transparent);
@@ -288,9 +290,9 @@ h2{font-size:1.1rem}
 
 /* --- دخول العناصر متدرج --- */
 @keyframes rise{from{opacity:0;transform:translate3d(0,14px,0) scale(.99)}to{opacity:1;transform:none}}
-@keyframes screenIn{from{opacity:.25;transform:translate3d(0,8px,0)}to{opacity:1;transform:none}}
-#view>*{animation:rise .46s var(--ease) both;animation-delay:var(--d,0ms)}
-#view.screen-in{animation:screenIn .32s var(--ease) both}
+@keyframes screenIn{from{opacity:.35}to{opacity:1}}
+#view>*{animation:rise .46s var(--ease) backwards;animation-delay:var(--d,0ms)}
+#view.screen-in{animation:screenIn .3s var(--ease)}
 
 /* --- عمق: زجاج أعمق وحدود ضوئية --- */
 .card,.glass{
@@ -345,4 +347,15 @@ html[data-theme="light"] .glow-wrap::before{background:radial-gradient(60% 60% a
   #view>*,#view.screen-in,.topbar::after,.opt.ok,.opt.bad,.medal,.badge-admin{animation:none!important}
   .bar i,.card,.listrow,.subj,.opt,.res,.rank{transition:none!important}
   .glow-wrap::before{filter:none}
+}
+
+/* شاشات قصيرة (موبايل صغير): ضغط بسيط عشان الأزرار تفضل فوق الشريط */
+@media (max-height:700px){
+  .opt{padding:10px 12px;margin-bottom:6px}
+  .pad{padding:13px}
+  h1{font-size:1.26rem}
+  .qhead{margin-bottom:6px}
+  .explain{padding:10px 12px;font-size:.8rem}
+  .btn{padding:12px 14px}
+  .card{border-radius:18px}
 }
