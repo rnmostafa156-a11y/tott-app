@@ -477,7 +477,7 @@
       /* Supabase: view leaderboard (نقاط مجمّعة) */
       top: function () {
         var list = SEED_HONOR.map(function (x) { return Object.assign({}, x); });
-        if (state.profile && !state.profile.admin) {
+        if (state.profile) {
           var me = list.filter(function (x) { return x.user === state.profile.name; })[0];
           if (!me) list.push({ user: state.profile.name, points: state.profile.points || 0, streak: 0 });
         }

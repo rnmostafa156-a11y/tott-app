@@ -566,7 +566,8 @@
         ? '<div class="card pad youcard" style="margin-top:12px">' +
             '<div class="between" style="align-items:flex-start">' +
               '<div><div class="tiny muted">نقاطك</div>' +
-                '<div class="big" style="color:var(--gold2)" data-count="' + mePoints + '">' + AR(mePoints) + '</div></div>' +
+                '<div class="big" style="color:var(--gold2)" data-count="' + mePoints + '">' + AR(mePoints) +
+                  '<span class="tiny muted" style="font-size:13px;margin-inline-start:6px">نقطة</span></div></div>' +
               '<div style="text-align:end"><div class="tiny muted">ترتيبك</div>' +
                 '<div class="big">' + AR(myRank) + '</div></div>' +
             '</div>' +
@@ -578,7 +579,8 @@
         : '<div class="card pad youcard" style="margin-top:12px">' +
             '<div class="between" style="align-items:flex-start">' +
               '<div><div class="tiny muted">نقاطك</div>' +
-                '<div class="big" style="color:var(--gold2)" data-count="' + mePoints + '">' + AR(mePoints) + '</div></div>' +
+                '<div class="big" style="color:var(--gold2)" data-count="' + mePoints + '">' + AR(mePoints) +
+                  '<span class="tiny muted" style="font-size:13px;margin-inline-start:6px">نقطة</span></div></div>' +
               '<div class="chip gold" style="align-self:center">لسه مش في اللوحة</div>' +
             '</div>' +
             '<div class="bar" style="margin:12px 0 8px"><i style="width:0" data-w="' + nextPct + '"></i></div>' +
