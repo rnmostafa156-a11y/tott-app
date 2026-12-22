@@ -200,7 +200,7 @@ textarea.input{resize:none;min-height:44px;line-height:1.6}
 .msg .acts{display:flex;gap:10px;margin-top:5px}
 .msg .acts button{background:none;border:0;color:var(--dim);font-family:inherit;font-size:.68rem;cursor:pointer;display:flex;align-items:center;gap:3px}
 .msg .acts button:hover{color:var(--gold)}
-.composer{position:fixed;inset-inline:0;bottom:calc(var(--nav-h) + var(--safe));z-index:25;margin:0 auto;max-width:480px;
+.composer{position:fixed;inset-inline:0;bottom:var(--nav-h);z-index:25;margin:0 auto;max-width:480px;
   padding:8px 14px calc(8px + 2px);border-radius:18px 18px 0 0;
   background:var(--glass);border:1px solid var(--line);border-radius:16px;display:flex;align-items:flex-end;gap:7px}
 .composer .input{border:0;background:transparent;padding:6px 4px;max-height:96px}
