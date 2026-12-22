@@ -127,11 +127,11 @@ html[data-theme="light"] .stat b{color:var(--gold)}
 
 /* -------------------------------- شريط سفلي ------------------------------- */
 .nav{position:fixed;inset-inline:0;bottom:0;z-index:30;
-  background:rgba(5,10,23,.88);
+  background:rgba(5,10,23,.94);
   background:color-mix(in srgb,var(--bg) 82%,transparent);
   backdrop-filter:blur(20px) saturate(140%);-webkit-backdrop-filter:blur(20px) saturate(140%);
   border-top:1px solid var(--line);padding-bottom:var(--safe)}
-html[data-theme="light"] .nav{background:rgba(255,253,248,.88)}
+html[data-theme="light"] .nav{background:rgba(255,253,248,.95)}
 .nav-in{max-width:480px;margin:0 auto;display:flex;height:var(--nav-h)}
 .nav a{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
   color:var(--dim);text-decoration:none;font-size:.63rem;font-weight:700}
@@ -181,7 +181,7 @@ textarea.input{resize:none;min-height:44px;line-height:1.6}
   background:var(--gold-soft);font-size:.82rem}
 
 /* ---------------------------------- شات ----------------------------------- */
-.chatwrap{display:flex;flex-direction:column;gap:9px;padding-bottom:14px}
+.chatwrap{display:flex;flex-direction:column;gap:9px;padding-bottom:14px;min-height:calc(100dvh - 268px)}
 .msg{display:flex;gap:8px;align-items:flex-start}
 .msg .av{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;font-size:.72rem;font-weight:700;
   background:var(--gold-soft);color:var(--gold);border:1px solid var(--line-strong);flex:0 0 auto}
